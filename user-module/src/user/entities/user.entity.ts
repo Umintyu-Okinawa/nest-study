@@ -23,7 +23,7 @@ export class User {
    * メールアドレス
    * 一意制約を設定
    */
-  @Column({ type: 'varchar', length: 255, unique: true })
+  @Column({ type: 'varchar', length: 255 })
   email: string;
 
   /**
@@ -34,6 +34,13 @@ export class User {
   productName: string;
 
 
+  
+  /**
+   * パスワード
+   * 文字列型で定義
+   */
+  @Column({ type: 'varchar', length: 255 })
+  password: string;
 
 }
 
