@@ -5,6 +5,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { getDatabaseConfig } from './config/database.config';
 import { UsersModule } from './user/UsersModule';
+import { ProductsModuleModule } from './products-module/products-module.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { UsersModule } from './user/UsersModule';
     }),
     TypeOrmModule.forRoot(getDatabaseConfig()),
     UsersModule,
+    ProductsModuleModule,
   ],
   controllers: [AppController],
   providers: [AppService],
