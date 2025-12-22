@@ -14,10 +14,10 @@ import {
 export class User {
   /**
    * ユーザーID（主キー）
-   * UUID形式で自動生成
+   * 数値型で自動インクリメント
    */
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn()
+  id: number;
 
   /**
    * ユーザー名
