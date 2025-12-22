@@ -2,6 +2,8 @@ import {
   Controller,
   Post,
   Get,
+  Put,
+  Delete,
   Body,
   Param,
   HttpCode,
@@ -12,6 +14,7 @@ import {
 } from '@nestjs/common';
 import { UsersService } from '../UsersService';
 import { CreateUserDto } from '../dto/CreateUser.dto';
+import { UpdateUserDto } from '../dto/UpdateUser.dto';
 import { User } from '../entities/UserEntity';
 
 /**ユーザー関連のHTTPリクエストを処理するコントローラー
@@ -40,6 +43,31 @@ export class UsersController {
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number): Promise<User> {
     return await this.usersService.findOne(id);
+  }
+
+  /**
+   * ユーザー情報を更新
+   * @param id ユーザーID
+   * @param updateUserDto 更新情報
+   * @returns 更新されたユーザー情報
+   */
+  @Put(':id')
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateUserDto: UpdateUserDto,
+  ): Promise<User> {
+    return await this.usersService.update(id, updateUserDto);
+  }
+
+  /**
+   * ユーザーを削除
+   * @param id ユーザーID
+   */
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return await this.usersService.remove(id);
   }
 }
 

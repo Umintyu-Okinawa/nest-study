@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/UserEntity';
 import { CreateUserDto } from './dto/CreateUser.dto';
+import { UpdateUserDto } from './dto/UpdateUser.dto';
 
 /**
  * UsersService
@@ -53,6 +54,49 @@ export class UsersService {
     }
 
     return user;
+  }
+
+  /**
+   * ユーザー情報を更新
+   * @param id ユーザーID
+   * @param updateUserDto 更新情報
+   * @returns 更新されたユーザー情報
+   * @throws NotFoundException ユーザーが見つからない場合
+   * @throws ConflictException 製品名が重複している場合
+   */
+  async update(id: number, updateUserDto: UpdateUserDto): Promise<User> {
+    // ユーザーの存在確認
+    const user = await this.findOne(id);
+
+    // 製品名が更新される場合、重複チェック（自分自身を除く）
+    if (updateUserDto.productName && updateUserDto.productName !== user.productName) {
+      const existingUser = await this.userRepository.findOne({
+        where: { productName: updateUserDto.productName },
+      });
+
+      if (existingUser) {
+        throw new ConflictException(
+          `製品名「${updateUserDto.productName}」は既に使用されています`,
+        );
+      }
+    }
+
+    // ユーザー情報を更新
+    Object.assign(user, updateUserDto);
+    return await this.userRepository.save(user);
+  }
+
+  /**
+   * ユーザーを削除
+   * @param id ユーザーID
+   * @throws NotFoundException ユーザーが見つからない場合
+   */
+  async remove(id: number): Promise<void> {
+    // ユーザーの存在確認
+    const user = await this.findOne(id);
+
+    // ユーザーを削除
+    await this.userRepository.remove(user);
   }
 }
 
