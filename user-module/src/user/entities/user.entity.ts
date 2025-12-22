@@ -33,6 +33,13 @@ export class User {
   email: string;
 
   /**
+   * 製品名
+   * 一意制約を設定（重複不可）
+   */
+  @Column({ type: 'varchar', length: 255, unique: true })
+  productName: string;
+
+  /**
    * レコード作成日時
    * 自動的に設定される
    */
