@@ -3,6 +3,7 @@ import {
   Post,
   Get,
   Put,
+  Delete,
   Body,
   Param,
   HttpCode,
@@ -59,5 +60,15 @@ export class ProductController {
     @Body() updateProductDto: UpdateProductDto,
   ): Promise<ProductsModule> {
     return await this.productsService.update(id, updateProductDto);
+  }
+
+  /**
+   * 商品を削除
+   * @param id 商品ID
+   */
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return await this.productsService.remove(id);
   }
 }

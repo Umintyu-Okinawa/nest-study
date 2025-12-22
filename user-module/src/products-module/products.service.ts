@@ -109,5 +109,18 @@ export class ProductsService {
     Object.assign(product, updateProductDto);
     return await this.productsRepository.save(product);
   }
+
+  /**
+   * 商品を削除
+   * @param id 商品ID
+   * @throws NotFoundException 商品が見つからない場合
+   */
+  async remove(id: number): Promise<void> {
+    // 商品の存在確認
+    const product = await this.findOne(id);
+
+    // 商品を削除
+    await this.productsRepository.remove(product);
+  }
 }
 
