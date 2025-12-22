@@ -1,15 +1,32 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int       @id(map: "PK_a3ffb1c0c8416b9fc6f907b7433") @default(autoincrement())
+  email       String    @db.VarChar(255)
+  productName String    @unique(map: "UQ_499794f3d12b009c2f144d14f70") @db.VarChar(255)
+  password    String    @db.VarChar(255)
+  products    Product[]
+
+  @@map("users")
+}
+
+model Product {
+  id           Int      @id(map: "PK_0806c755e0aca124e67c0cf6d7d") @default(autoincrement())
+  name         String   @unique(map: "UQ_4c9fb58de893725258746385e16") @db.VarChar
+  description  String   @db.VarChar
+  price        Int
+  stock        Int
+  createUserId Int
+  createdAt    DateTime @default(now()) @db.Timestamp(6)
+  updatedAt    DateTime @default(now()) @updatedAt @db.Timestamp(6)
+  createUser   User     @relation(fields: [createUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK_36a01814122644121b79f7f2a7c")
+
+  @@map("products")
 }
