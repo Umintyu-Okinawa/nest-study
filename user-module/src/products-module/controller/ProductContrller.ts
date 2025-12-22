@@ -1,11 +1,14 @@
 import {
   Controller,
   Post,
+  Get,
   Body,
+  Param,
   HttpCode,
   HttpStatus,
   UsePipes,
   ValidationPipe,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { ProductsService } from '../products.service';
 import { CreateProductDto } from '../dto/CreateProduct.dto';
@@ -29,5 +32,15 @@ export class ProductController {
   @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
   async create(@Body() createProductDto: CreateProductDto): Promise<ProductsModule> {
     return await this.productsService.create(createProductDto);
+  }
+
+  /**
+   * IDで商品を取得
+   * @param id 商品ID
+   * @returns 商品情報
+   */
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<ProductsModule> {
+    return await this.productsService.findOne(id);
   }
 }

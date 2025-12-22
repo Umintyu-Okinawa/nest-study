@@ -56,5 +56,24 @@ export class ProductsService {
 
     return await this.productsRepository.save(product);
   }
+
+  /**
+   * IDで商品を取得
+   * @param id 商品ID
+   * @returns 商品情報
+   * @throws NotFoundException 商品が見つからない場合
+   */
+  async findOne(id: number): Promise<ProductsModule> {
+    const product = await this.productsRepository.findOne({
+      where: { id },
+      relations: ['createUser'], // 作成者情報も一緒に取得
+    });
+
+    if (!product) {
+      throw new NotFoundException(`ID「${id}」の商品が見つかりません`);
+    }
+
+    return product;
+  }
 }
 
