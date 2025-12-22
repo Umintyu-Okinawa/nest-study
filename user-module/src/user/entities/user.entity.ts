@@ -20,12 +20,6 @@ export class User {
   id: number;
 
   /**
-   * ユーザー名
-   */
-  @Column({ type: 'varchar', length: 100 })
-  name: string;
-
-  /**
    * メールアドレス
    * 一意制約を設定
    */
@@ -39,18 +33,7 @@ export class User {
   @Column({ type: 'varchar', length: 255, unique: true })
   productName: string;
 
-  /**
-   * レコード作成日時
-   * 自動的に設定される
-   */
-  @CreateDateColumn({ type: 'timestamp', name: 'created_at' })
-  createdAt: Date;
 
-  /**
-   * レコード更新日時
-   * 自動的に更新される
-   */
-  @UpdateDateColumn({ type: 'timestamp', name: 'updated_at' })
-  updatedAt: Date;
+
 }
 
