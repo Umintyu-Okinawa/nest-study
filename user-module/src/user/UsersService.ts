@@ -20,14 +20,26 @@ export class UsersService {
    * 新規ユーザーを作成
    * @param createUserDto ユーザー作成情報
    * @returns 作成されたユーザー情報
+   * @throws ConflictException メールアドレスまたは製品名が重複している場合
    */
   async create(createUserDto: CreateUserDto): Promise<User> {
+    // メールアドレスの重複チェック
+    const existingUserByEmail = await this.userRepository.findOne({
+      where: { email: createUserDto.email },
+    });
+
+    if (existingUserByEmail) {
+      throw new ConflictException(
+        `メールアドレス「${createUserDto.email}」は既に登録されています`,
+      );
+    }
+
     // 製品名の重複チェック
-    const existingUser = await this.userRepository.findOne({
+    const existingUserByProductName = await this.userRepository.findOne({
       where: { productName: createUserDto.productName },
     });
 
-    if (existingUser) {
+    if (existingUserByProductName) {
       throw new ConflictException(
         `製品名「${createUserDto.productName}」は既に使用されています`,
       );
@@ -50,7 +62,7 @@ export class UsersService {
     });
 
     if (!user) {
-      throw new NotFoundException(`ID「${id}」のユーザーが見つかりません`);
+      throw new NotFoundException(`ID「${id}」のユーザーが存在しない場合`);
     }
 
     return user;
@@ -62,19 +74,32 @@ export class UsersService {
    * @param updateUserDto 更新情報
    * @returns 更新されたユーザー情報
    * @throws NotFoundException ユーザーが見つからない場合
-   * @throws ConflictException 製品名が重複している場合
+   * @throws ConflictException メールアドレスまたは製品名が重複している場合
    */
   async update(id: number, updateUserDto: UpdateUserDto): Promise<User> {
     // ユーザーの存在確認
     const user = await this.findOne(id);
 
+    // メールアドレスが更新される場合、重複チェック（自分自身を除く）
+    if (updateUserDto.email && updateUserDto.email !== user.email) {
+      const existingUserByEmail = await this.userRepository.findOne({
+        where: { email: updateUserDto.email },
+      });
+
+      if (existingUserByEmail) {
+        throw new ConflictException(
+          `メールアドレス「${updateUserDto.email}」は既に登録されています`,
+        );
+      }
+    }
+
     // 製品名が更新される場合、重複チェック（自分自身を除く）
     if (updateUserDto.productName && updateUserDto.productName !== user.productName) {
-      const existingUser = await this.userRepository.findOne({
+      const existingUserByProductName = await this.userRepository.findOne({
         where: { productName: updateUserDto.productName },
       });
 
-      if (existingUser) {
+      if (existingUserByProductName) {
         throw new ConflictException(
           `製品名「${updateUserDto.productName}」は既に使用されています`,
         );
