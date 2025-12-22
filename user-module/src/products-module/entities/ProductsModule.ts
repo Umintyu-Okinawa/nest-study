@@ -2,7 +2,10 @@ import {
     Entity,
     Column,
     PrimaryGeneratedColumn,
+    ManyToOne,
+    JoinColumn,
   } from 'typeorm';
+import { User } from '../../user/entities/UserEntity';
   
   /**
    * ProductsModuleエンティティ
@@ -47,6 +50,18 @@ import {
  stock: number;
 
 
+  /**
+   * 作成者ID（外部キー）
+   */
+  @Column({ type: 'int', name: 'create_user_id' })
+  createUserId: number;
+
+  /**
+   * 作成者とのリレーション
+   */
+  @ManyToOne(() => User)
+  @JoinColumn({ name: 'create_user_id' })
+  createUser: User;
   
   }
   
