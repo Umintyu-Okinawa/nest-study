@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductsModule } from './entities/ProductsModule';
 import { CreateProductDto } from './dto/CreateProduct.dto';
+import { UpdateProductDto } from './dto/UpdateProduct.dto';
 import { User } from '../user/entities/UserEntity';
 
 /**
@@ -74,6 +75,39 @@ export class ProductsService {
     }
 
     return product;
+  }
+
+  /**
+   * 商品情報を更新
+   * @param id 商品ID
+   * @param updateProductDto 更新情報
+   * @returns 更新された商品情報
+   * @throws NotFoundException 商品が見つからない場合
+   * @throws ConflictException 製品名が重複している場合
+   */
+  async update(
+    id: number,
+    updateProductDto: UpdateProductDto,
+  ): Promise<ProductsModule> {
+    // 商品の存在確認
+    const product = await this.findOne(id);
+
+    // 製品名が更新される場合、重複チェック（自分自身を除く）
+    if (updateProductDto.name && updateProductDto.name !== product.name) {
+      const existingProduct = await this.productsRepository.findOne({
+        where: { name: updateProductDto.name },
+      });
+
+      if (existingProduct) {
+        throw new ConflictException(
+          `製品名「${updateProductDto.name}」は既に使用されています`,
+        );
+      }
+    }
+
+    // 商品情報を更新
+    Object.assign(product, updateProductDto);
+    return await this.productsRepository.save(product);
   }
 }
 

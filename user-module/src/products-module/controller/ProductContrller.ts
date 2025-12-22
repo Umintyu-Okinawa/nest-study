@@ -2,6 +2,7 @@ import {
   Controller,
   Post,
   Get,
+  Put,
   Body,
   Param,
   HttpCode,
@@ -12,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ProductsService } from '../products.service';
 import { CreateProductDto } from '../dto/CreateProduct.dto';
+import { UpdateProductDto } from '../dto/UpdateProduct.dto';
 import { ProductsModule } from '../entities/ProductsModule';
 
 /**
@@ -42,5 +44,20 @@ export class ProductController {
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number): Promise<ProductsModule> {
     return await this.productsService.findOne(id);
+  }
+
+  /**
+   * 商品情報を更新
+   * @param id 商品ID
+   * @param updateProductDto 更新情報
+   * @returns 更新された商品情報
+   */
+  @Put(':id')
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateProductDto: UpdateProductDto,
+  ): Promise<ProductsModule> {
+    return await this.productsService.update(id, updateProductDto);
   }
 }
