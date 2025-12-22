@@ -7,7 +7,7 @@ import {
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
-import { UsersService } from '../usersService';
+import { UsersService } from '../UsersService';
 import { CreateUserDto } from '../dto/CreateUser.dto';
 import { User } from '../entities/UserEntity';
 
