@@ -1,4 +1,4 @@
-import { Injectable, ConflictException } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/UserEntity';
@@ -35,6 +35,24 @@ export class UsersService {
     // 新規ユーザーを作成
     const user = this.userRepository.create(createUserDto);
     return await this.userRepository.save(user);
+  }
+
+  /**
+   * IDでユーザーを取得
+   * @param id ユーザーID
+   * @returns ユーザー情報
+   * @throws NotFoundException ユーザーが見つからない場合
+   */
+  async findOne(id: number): Promise<User> {
+    const user = await this.userRepository.findOne({
+      where: { id },
+    });
+
+    if (!user) {
+      throw new NotFoundException(`ID「${id}」のユーザーが見つかりません`);
+    }
+
+    return user;
   }
 }
 
