@@ -4,6 +4,7 @@ import {
     PrimaryGeneratedColumn,
     ManyToOne,
     JoinColumn,
+
   } from 'typeorm';
 import { User } from '../../user/entities/UserEntity';
   
@@ -49,19 +50,23 @@ import { User } from '../../user/entities/UserEntity';
  @Column({ type: 'int' })
  stock: number;
 
+//外部キー
+ @Column()
+  createUserId: number; 
 
-  /**
-   * 作成者ID（外部キー）
-   */
-  @Column({ type: 'int', name: 'create_user_id' })
-  createUserId: number;
-
-  /**
-   * 作成者とのリレーション
-   */
-  @ManyToOne(() => User)
-  @JoinColumn({ name: 'create_user_id' })
+  //参照先ユーザーこれがforegin key
+  @ManyToOne(() => User, { nullable: false })
+  @JoinColumn({ name: 'createUserId' }) 
   createUser: User;
-  
-  }
+
+
+  //作成日時
+  @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  createdAt: Date;
+
+  //更新日時
+  @Column({ type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' })
+  updatedAt: Date;
+}
+
   
