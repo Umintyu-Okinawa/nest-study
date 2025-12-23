@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { User } from './entities/UserEntity';
 import { CreateUserDto } from './dto/CreateUser.dto';
 import { UpdateUserDto } from './dto/UpdateUser.dto';
-import{bcrypt} from 'bcrypt';
+import * as bcrypt from 'bcrypt';
 
 /**
  * UsersService
@@ -83,12 +83,14 @@ export class UsersService {
    * @throws ConflictException メールアドレスまたは製品名が重複している場合
    */
   async update(id: number, updateUserDto: UpdateUserDto): Promise<User> {
-
-    //パスワードをハッシュ化
-    const passwordhash = await bcrypt.hash(updateUserDto.password, 10);
-    updateUserDto.password = passwordhash;
     // ユーザーの存在確認
     const user = await this.findOne(id);
+
+    // パスワードが更新される場合のみハッシュ化
+    if (updateUserDto.password) {
+      const passwordhash = await bcrypt.hash(updateUserDto.password, 10);
+      updateUserDto.password = passwordhash;
+    }
 
     // メールアドレスが更新される場合、重複チェック（自分自身を除く）
     if (updateUserDto.email && updateUserDto.email !== user.email) {
