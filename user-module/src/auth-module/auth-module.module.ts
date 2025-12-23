@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModuleController } from './auth-module.controller';
 import { AuthModuleService } from './auth-module.service';
-import { User } from '../user/entities/UserEntity';
 import { UsersModule } from '../user/UsersModule';
 import { getJwtConfig } from './config/jwt.config';
+import { PassportModule } from '@nestjs/passport';
+import { JwtStrategy } from './config/jwt.strategy';
 
 /**
  * AuthModule
@@ -13,14 +13,14 @@ import { getJwtConfig } from './config/jwt.config';
  */
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User]), // Userエンティティを使用
+    PassportModule,
     JwtModule.registerAsync({
       useFactory: getJwtConfig, // JWT設定を読み込む
     }),
     UsersModule, // UsersServiceを使用するためにインポート
   ],
   controllers: [AuthModuleController],
-  providers: [AuthModuleService],
+  providers: [AuthModuleService, JwtStrategy],
   exports: [AuthModuleService], // 他のモジュールで使用できるようにエクスポート
 })
 export class AuthModule {}

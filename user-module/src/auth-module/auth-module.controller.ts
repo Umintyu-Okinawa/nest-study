@@ -10,7 +10,7 @@ import {
 import { AuthModuleService } from './auth-module.service';
 import { LoginDto } from './dto/LoginDto';
 import { CreateUserDto } from '../user/dto/CreateUser.dto';
-import { User } from '../user/entities/UserEntity';
+import { User } from '@prisma/client';
 
 /**
  * AuthModuleController

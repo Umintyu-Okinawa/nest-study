@@ -1,8 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { User } from '../user/entities/UserEntity';
+import { PrismaService } from '../prisma/prisma.service';
+import { User } from '@prisma/client';
 import { UsersService } from '../user/UsersService';
 import { CreateUserDto } from '../user/dto/CreateUser.dto';
 import { LoginDto } from './dto/LoginDto';
@@ -15,8 +14,7 @@ import * as bcrypt from 'bcrypt';
 @Injectable()
 export class AuthModuleService {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly usersService: UsersService, // UsersServiceを注入
   ) {}
@@ -27,9 +25,9 @@ export class AuthModuleService {
    * @returns JWTトークンとユーザー情報
    * @throws UnauthorizedException メールアドレスまたはパスワードが正しくない場合
    */
-  async login(loginDto: LoginDto): Promise<{ access_token: string; user: User }> {
+  async login(loginDto: LoginDto): Promise<{ access_token: string; user: Omit<User, 'password'> }> {
     // ユーザーをメールアドレスで検索
-    const user = await this.userRepository.findOne({
+    const user = await this.prisma.user.findUnique({
       where: { email: loginDto.email },
     });
 
@@ -57,7 +55,7 @@ export class AuthModuleService {
 
     return {
       access_token,
-      user: userWithoutPassword as User,
+      user: userWithoutPassword,
     };
   }
 
@@ -83,7 +81,7 @@ export class AuthModuleService {
    * @throws UnauthorizedException ユーザーが見つからない場合
    */
   async validateUser(payload: any): Promise<User> {
-    const user = await this.userRepository.findOne({
+    const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
     });
 
