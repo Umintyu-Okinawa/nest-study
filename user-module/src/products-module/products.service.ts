@@ -1,10 +1,8 @@
 import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { ProductsModule } from './entities/ProductsModule';
+import { PrismaService } from '../prisma/prisma.service';
+import { Product, Prisma } from '@prisma/client';
 import { CreateProductDto } from './dto/CreateProduct.dto';
 import { UpdateProductDto } from './dto/UpdateProduct.dto';
-import { User } from '../user/entities/UserEntity';
 
 /**
  * ProductsService
@@ -12,12 +10,7 @@ import { User } from '../user/entities/UserEntity';
  */
 @Injectable()
 export class ProductsService {
-  constructor(
-    @InjectRepository(ProductsModule)
-    private readonly productsRepository: Repository<ProductsModule>,
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
    * 新規商品を作成
@@ -26,9 +19,9 @@ export class ProductsService {
    * @throws NotFoundException 作成者が存在しない場合
    * @throws ConflictException 製品名が重複している場合
    */
-  async create(createProductDto: CreateProductDto): Promise<ProductsModule> {
+  async create(createProductDto: CreateProductDto): Promise<Product> {
     // 作成者の存在確認
-    const createUser = await this.userRepository.findOne({
+    const createUser = await this.prisma.user.findUnique({
       where: { id: createProductDto.createUserId },
     });
 
@@ -39,7 +32,7 @@ export class ProductsService {
     }
 
     // 製品名の重複チェック
-    const existingProduct = await this.productsRepository.findOne({
+    const existingProduct = await this.prisma.product.findUnique({
       where: { name: createProductDto.name },
     });
 
@@ -50,12 +43,18 @@ export class ProductsService {
     }
 
     // 新規商品を作成
-    const product = this.productsRepository.create({
-      ...createProductDto,
-      createUser: createUser,
+    return await this.prisma.product.create({
+      data: {
+        name: createProductDto.name,
+        description: createProductDto.description,
+        price: createProductDto.price,
+        stock: createProductDto.stock,
+        createUserId: createProductDto.createUserId,
+      },
+      include: {
+        createUser: true, // 作成者情報も一緒に取得
+      },
     });
-
-    return await this.productsRepository.save(product);
   }
 
   /**
@@ -64,10 +63,12 @@ export class ProductsService {
    * @returns 商品情報
    * @throws NotFoundException 商品が見つからない場合
    */
-  async findOne(id: number): Promise<ProductsModule> {
-    const product = await this.productsRepository.findOne({
+  async findOne(id: number): Promise<Product> {
+    const product = await this.prisma.product.findUnique({
       where: { id },
-      relations: ['createUser'], // 作成者情報も一緒に取得
+      include: {
+        createUser: true, // 作成者情報も一緒に取得
+      },
     });
 
     if (!product) {
@@ -88,13 +89,16 @@ export class ProductsService {
   async update(
     id: number,
     updateProductDto: UpdateProductDto,
-  ): Promise<ProductsModule> {
+  ): Promise<Product> {
     // 商品の存在確認
     const product = await this.findOne(id);
 
+    // 更新データを準備
+    const updateData: Prisma.ProductUpdateInput = {};
+
     // 製品名が更新される場合、重複チェック（自分自身を除く）
     if (updateProductDto.name && updateProductDto.name !== product.name) {
-      const existingProduct = await this.productsRepository.findOne({
+      const existingProduct = await this.prisma.product.findUnique({
         where: { name: updateProductDto.name },
       });
 
@@ -103,11 +107,27 @@ export class ProductsService {
           `製品名「${updateProductDto.name}」は既に使用されています`,
         );
       }
+      updateData.name = updateProductDto.name;
+    }
+
+    if (updateProductDto.description !== undefined) {
+      updateData.description = updateProductDto.description;
+    }
+    if (updateProductDto.price !== undefined) {
+      updateData.price = updateProductDto.price;
+    }
+    if (updateProductDto.stock !== undefined) {
+      updateData.stock = updateProductDto.stock;
     }
 
     // 商品情報を更新
-    Object.assign(product, updateProductDto);
-    return await this.productsRepository.save(product);
+    return await this.prisma.product.update({
+      where: { id },
+      data: updateData,
+      include: {
+        createUser: true,
+      },
+    });
   }
 
   /**
@@ -117,10 +137,12 @@ export class ProductsService {
    */
   async remove(id: number): Promise<void> {
     // 商品の存在確認
-    const product = await this.findOne(id);
+    await this.findOne(id);
 
     // 商品を削除
-    await this.productsRepository.remove(product);
+    await this.prisma.product.delete({
+      where: { id },
+    });
   }
 }
 

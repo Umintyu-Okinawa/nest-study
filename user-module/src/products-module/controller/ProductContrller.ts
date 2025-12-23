@@ -15,7 +15,7 @@ import {
 import { ProductsService } from '../products.service';
 import { CreateProductDto } from '../dto/CreateProduct.dto';
 import { UpdateProductDto } from '../dto/UpdateProduct.dto';
-import { ProductsModule } from '../entities/ProductsModule';
+import { Product } from '@prisma/client';
 
 /**
  * ProductController
@@ -33,7 +33,7 @@ export class ProductController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
-  async create(@Body() createProductDto: CreateProductDto): Promise<ProductsModule> {
+  async create(@Body() createProductDto: CreateProductDto): Promise<Product> {
     return await this.productsService.create(createProductDto);
   }
 
@@ -43,7 +43,7 @@ export class ProductController {
    * @returns 商品情報
    */
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<ProductsModule> {
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Product> {
     return await this.productsService.findOne(id);
   }
 
@@ -58,7 +58,7 @@ export class ProductController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProductDto: UpdateProductDto,
-  ): Promise<ProductsModule> {
+  ): Promise<Product> {
     return await this.productsService.update(id, updateProductDto);
   }
 
