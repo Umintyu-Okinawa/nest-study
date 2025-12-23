@@ -1,7 +1,6 @@
 import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { User } from './entities/UserEntity';
+import { PrismaService } from '../prisma/prisma.service';
+import { User, Prisma } from '@prisma/client';
 import { CreateUserDto } from './dto/CreateUser.dto';
 import { UpdateUserDto } from './dto/UpdateUser.dto';
 import * as bcrypt from 'bcrypt';
@@ -12,10 +11,7 @@ import * as bcrypt from 'bcrypt';
  */
 @Injectable()
 export class UsersService {
-  constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
    * 新規ユーザーを作成
@@ -24,13 +20,11 @@ export class UsersService {
    * @throws ConflictException メールアドレスまたは製品名が重複している場合
    */
   async create(createUserDto: CreateUserDto): Promise<User> {
-
     //パスワードをハッシュ化
     const passwordhash = await bcrypt.hash(createUserDto.password, 10);
-    createUserDto.password = passwordhash;
 
     // メールアドレスの重複チェック
-    const existingUserByEmail = await this.userRepository.findOne({
+    const existingUserByEmail = await this.prisma.user.findUnique({
       where: { email: createUserDto.email },
     });
 
@@ -41,7 +35,7 @@ export class UsersService {
     }
 
     // 製品名の重複チェック
-    const existingUserByProductName = await this.userRepository.findOne({
+    const existingUserByProductName = await this.prisma.user.findUnique({
       where: { productName: createUserDto.productName },
     });
 
@@ -52,8 +46,13 @@ export class UsersService {
     }
 
     // 新規ユーザーを作成
-    const user = this.userRepository.create(createUserDto);
-    return await this.userRepository.save(user);
+    return await this.prisma.user.create({
+      data: {
+        email: createUserDto.email,
+        productName: createUserDto.productName,
+        password: passwordhash,
+      },
+    });
   }
 
   /**
@@ -63,7 +62,7 @@ export class UsersService {
    * @throws NotFoundException ユーザーが見つからない場合
    */
   async findOne(id: number): Promise<User> {
-    const user = await this.userRepository.findOne({
+    const user = await this.prisma.user.findUnique({
       where: { id },
     });
 
@@ -86,15 +85,17 @@ export class UsersService {
     // ユーザーの存在確認
     const user = await this.findOne(id);
 
+    // 更新データを準備
+    const updateData: Prisma.UserUpdateInput = {};
+
     // パスワードが更新される場合のみハッシュ化
     if (updateUserDto.password) {
-      const passwordhash = await bcrypt.hash(updateUserDto.password, 10);
-      updateUserDto.password = passwordhash;
+      updateData.password = await bcrypt.hash(updateUserDto.password, 10);
     }
 
     // メールアドレスが更新される場合、重複チェック（自分自身を除く）
     if (updateUserDto.email && updateUserDto.email !== user.email) {
-      const existingUserByEmail = await this.userRepository.findOne({
+      const existingUserByEmail = await this.prisma.user.findUnique({
         where: { email: updateUserDto.email },
       });
 
@@ -103,11 +104,12 @@ export class UsersService {
           `メールアドレス「${updateUserDto.email}」は既に登録されています`,
         );
       }
+      updateData.email = updateUserDto.email;
     }
 
     // 製品名が更新される場合、重複チェック（自分自身を除く）
     if (updateUserDto.productName && updateUserDto.productName !== user.productName) {
-      const existingUserByProductName = await this.userRepository.findOne({
+      const existingUserByProductName = await this.prisma.user.findUnique({
         where: { productName: updateUserDto.productName },
       });
 
@@ -116,11 +118,14 @@ export class UsersService {
           `製品名「${updateUserDto.productName}」は既に使用されています`,
         );
       }
+      updateData.productName = updateUserDto.productName;
     }
 
     // ユーザー情報を更新
-    Object.assign(user, updateUserDto);
-    return await this.userRepository.save(user);
+    return await this.prisma.user.update({
+      where: { id },
+      data: updateData,
+    });
   }
 
   /**
@@ -130,10 +135,12 @@ export class UsersService {
    */
   async remove(id: number): Promise<void> {
     // ユーザーの存在確認
-    const user = await this.findOne(id);
+    await this.findOne(id);
 
     // ユーザーを削除
-    await this.userRepository.remove(user);
+    await this.prisma.user.delete({
+      where: { id },
+    });
   }
 }
 
