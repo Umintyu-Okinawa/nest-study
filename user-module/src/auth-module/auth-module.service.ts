@@ -3,6 +3,8 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../user/entities/UserEntity';
+import { UsersService } from '../user/UsersService';
+import { CreateUserDto } from '../user/dto/CreateUser.dto';
 import { LoginDto } from './dto/LoginDto';
 import * as bcrypt from 'bcrypt';
 
@@ -16,6 +18,7 @@ export class AuthModuleService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     private readonly jwtService: JwtService,
+    private readonly usersService: UsersService, // UsersServiceを注入
   ) {}
 
   /**
@@ -56,6 +59,21 @@ export class AuthModuleService {
       access_token,
       user: userWithoutPassword as User,
     };
+  }
+
+  /**
+   * ユーザー登録
+   * @param createUserDto ユーザー作成情報
+   * @returns 作成されたユーザー情報（パスワードを除く）
+   */
+  async register(createUserDto: CreateUserDto): Promise<Omit<User, 'password'>> {
+    // UsersServiceのcreateメソッドを使用してユーザーを作成
+    const user = await this.usersService.create(createUserDto);
+
+    // パスワードをレスポンスから除外
+    const { password, ...userWithoutPassword } = user;
+
+    return userWithoutPassword as Omit<User, 'password'>;
   }
 
   /**

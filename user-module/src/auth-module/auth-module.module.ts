@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModuleController } from './auth-module.controller';
 import { AuthModuleService } from './auth-module.service';
 import { User } from '../user/entities/UserEntity';
+import { UsersModule } from '../user/UsersModule';
 import { getJwtConfig } from './config/jwt.config';
 
 /**
@@ -16,6 +17,7 @@ import { getJwtConfig } from './config/jwt.config';
     JwtModule.registerAsync({
       useFactory: getJwtConfig, // JWT設定を読み込む
     }),
+    UsersModule, // UsersServiceを使用するためにインポート
   ],
   controllers: [AuthModuleController],
   providers: [AuthModuleService],

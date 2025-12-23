@@ -9,6 +9,8 @@ import {
 } from '@nestjs/common';
 import { AuthModuleService } from './auth-module.service';
 import { LoginDto } from './dto/LoginDto';
+import { CreateUserDto } from '../user/dto/CreateUser.dto';
+import { User } from '../user/entities/UserEntity';
 
 /**
  * AuthModuleController
@@ -17,6 +19,18 @@ import { LoginDto } from './dto/LoginDto';
 @Controller('auth')
 export class AuthModuleController {
   constructor(private readonly authModuleService: AuthModuleService) {}
+
+  /**
+   * ユーザー登録
+   * @param createUserDto ユーザー作成情報
+   * @returns 作成されたユーザー情報（パスワードを除く）
+   */
+  @Post('register')
+  @HttpCode(HttpStatus.CREATED)
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+  async register(@Body() createUserDto: CreateUserDto): Promise<Omit<User, 'password'>> {
+    return await this.authModuleService.register(createUserDto);
+  }
 
   /**
    * ユーザーログイン
