@@ -9,6 +9,11 @@ datasource db {
 
 model User {
   id          Int       @id(map: "PK_a3ffb1c0c8416b9fc6f907b7433") @default(autoincrement())
+
+  userName    String    @unique(map: "UQ_499794f3d12b009c2f144d14f70")
+  role        String    @default("user")
+  lastLoginAt String    
+
   email       String    @db.VarChar(255)
   productName String    @unique(map: "UQ_499794f3d12b009c2f144d14f70") @db.VarChar(255)
   password    String    @db.VarChar(255)
@@ -16,6 +21,7 @@ model User {
 
   @@map("users")
 }
+
 
 model Product {
   id           Int      @id(map: "PK_0806c755e0aca124e67c0cf6d7d") @default(autoincrement())
