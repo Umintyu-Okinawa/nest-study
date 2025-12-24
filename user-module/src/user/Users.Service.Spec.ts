@@ -28,3 +28,13 @@ describe('UsersService', () => {
     productName: 'test_product',
     password: 'password123',
   };
+  // PrismaServiceのモック
+  const mockPrismaService = {
+    user: {
+      findFirst: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+    },
+  };
