@@ -162,6 +162,7 @@ describe('UsersController', () => {
         new NotFoundException('ID「999」のユーザーが存在しない場合'),
       );
 
+      // 更新データ
       const updateUserDto: UpdateUserDto = {
         email: 'updated@example.com',
       };
@@ -191,7 +192,7 @@ describe('UsersController', () => {
 
 
 
-  //DELETE /users/:id エンドポイントのテスト
+  //DELETE /users/:id エンドポイントのテスト(課題4/13)
   describe('DELETE /users/:id', () => {
     it('正常系: 存在するユーザーIDを指定してユーザーが削除される', async () => {
       // モックの設定
@@ -204,6 +205,9 @@ describe('UsersController', () => {
       expect(service.remove).toHaveBeenCalledWith(1);
     });
 
+
+
+    //存在しないIDを指定した場合、適切な例外を投げることの確認(課題4/13)
     it('異常系: 存在しないIDを指定した場合、NotFoundExceptionを投げる', async () => {
       // モックの設定
       mockUsersService.remove.mockRejectedValue(
