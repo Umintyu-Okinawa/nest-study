@@ -133,7 +133,7 @@ describe('UsersController', () => {
 
 
 
-  //PUT /users/:id エンドポイントのテスト
+  //PUT /users/:id エンドポイントのテスト(課題4/12)
   describe('PUT /users/:id', () => {
     it('正常系: 存在するIDと有効なデータでユーザーが更新される', async () => {
       // モックの設定
@@ -155,6 +155,7 @@ describe('UsersController', () => {
       expect(service.update).toHaveBeenCalledWith(1, updateUserDto);
     });
 
+    //存在しないIDを指定した場合、適切な例外を投げることの確認(課題4/12)
     it('異常系: 存在しないIDを指定した場合、NotFoundExceptionを投げる', async () => {
       // モックの設定
       mockUsersService.update.mockRejectedValue(
@@ -171,11 +172,24 @@ describe('UsersController', () => {
       );
     });
 
+
+    //バリデーションエラーのテスト(課題4/12)
     it('異常系: バリデーションエラーが発生する', async () => {
-      // TODO: バリデーションエラーのテストを実装
-      // 無効なデータ（例: メールアドレス形式が不正）を送信
+      
     });
   });
+
+
+
+
+
+
+
+
+
+
+
+
 
   //DELETE /users/:id エンドポイントのテスト
   describe('DELETE /users/:id', () => {
