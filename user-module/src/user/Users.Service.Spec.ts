@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException, ValidationPipe } from '@nestjs/common';
+import { ConflictException, ValidationPipe, NotFoundException } from '@nestjs/common';
 import { UsersService } from './UsersService';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/CreateUser.dto';
@@ -110,6 +110,18 @@ describe('UsersService', () => {
       //正しいIDで検索されていることを確認
       expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith({
         where: { id: 1 },
+      });
+    });
+
+    it('異常系: 存在しないIDを指定した場合、NotFoundExceptionを投げる', async () => {
+      // モックの設定
+      mockPrismaService.user.findUnique.mockResolvedValue(null); // ユーザーが見つからない
+
+      // 実行と検証
+      await expect(service.findOne(999)).rejects.toThrow(NotFoundException);
+      //正しいIDで検索されていることを確認
+      expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith({
+        where: { id: 999 },
       });
     });
   });

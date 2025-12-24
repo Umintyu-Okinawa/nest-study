@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { UsersService } from './UsersService';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/CreateUser.dto';
@@ -78,3 +78,36 @@ describe('UsersService', () => {
         },
       });
     });
+  });
+
+  //findOneメソッドのテスト
+  describe('findOne', () => {
+    it('正常系: 存在するユーザーIDを指定してユーザーが取得できる', async () => {
+      // モックの設定
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
+
+      // 実行
+      const result = await service.findOne(1);
+
+      // 検証
+      //ユーザーが正しく取得できたことを確認
+      expect(result).toEqual(mockUser);
+      //正しいIDで検索されていることを確認
+      expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith({
+        where: { id: 1 },
+      });
+    });
+
+    it('異常系: 存在しないIDを指定した場合、NotFoundExceptionを投げる', async () => {
+      // モックの設定
+      mockPrismaService.user.findUnique.mockResolvedValue(null); // ユーザーが見つからない
+
+      // 実行と検証
+      await expect(service.findOne(999)).rejects.toThrow(NotFoundException);
+      //正しいIDで検索されていることを確認
+      expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith({
+        where: { id: 999 },
+      });
+    });
+  });
+});
