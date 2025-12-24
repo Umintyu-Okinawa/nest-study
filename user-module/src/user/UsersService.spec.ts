@@ -36,6 +36,7 @@ describe('UsersService', () => {
       findUnique: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
+      delete: jest.fn(),
     },
   };
 
@@ -238,6 +239,42 @@ describe('UsersService', () => {
       );
       //updateが呼ばれないことを確認
       expect(mockPrismaService.user.update).not.toHaveBeenCalled();
+    });
+  });
+
+
+
+
+  //removeメソッドのテスト
+  describe('removeでユーザー削除のテストです', () => {
+    it('正常系: 存在するユーザーIDを指定してユーザーが削除されることを確認', async () => {
+      // モックの設定
+      mockPrismaService.user.findUnique.mockResolvedValue(mockUser); // findOne用
+      mockPrismaService.user.delete.mockResolvedValue(mockUser);
+
+      // 実行
+      await service.remove(1);
+
+      // 検証
+      //findOneが正しいIDで呼ばれたことを確認
+      expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith({
+        where: { id: 1 },
+      });
+      //deleteが正しいIDで呼ばれたことを確認
+      expect(mockPrismaService.user.delete).toHaveBeenCalledWith({
+        where: { id: 1 },
+      });
+    });
+
+    //存在しないIDを指定した場合、適切な例外を投げることの確認
+    it('異常系: 存在しないユーザーIDを指定した場合、NotFoundExceptionを投げる', async () => {
+      // モックの設定
+      mockPrismaService.user.findUnique.mockResolvedValue(null); // findOneでユーザーが見つからない
+
+      // 実行と検証,IDテストが安定するように モック側で id=999 のときは null を返す など、存在しない状態
+      await expect(service.remove(999)).rejects.toThrow(NotFoundException);
+      //deleteが呼ばれないことを確認
+      expect(mockPrismaService.user.delete).not.toHaveBeenCalled();
     });
   });
 });
