@@ -1,4 +1,4 @@
-import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Product, Prisma } from '@prisma/client';
 import { CreateProductDto } from './dto/CreateProduct.dto';
@@ -15,19 +15,20 @@ export class ProductsService {
   /**
    * 新規商品を作成
    * @param createProductDto 商品作成情報
+   * @param createUserId 作成者ID（認証されたユーザーID）
    * @returns 作成された商品情報
    * @throws NotFoundException 作成者が存在しない場合
    * @throws ConflictException 製品名が重複している場合
    */
-  async create(createProductDto: CreateProductDto): Promise<Product> {
+  async create(createProductDto: CreateProductDto, createUserId: number): Promise<Product> {
     // 作成者の存在確認
     const createUser = await this.prisma.user.findUnique({
-      where: { id: createProductDto.createUserId },
+      where: { id: createUserId },
     });
 
     if (!createUser) {
       throw new NotFoundException(
-        `ID「${createProductDto.createUserId}」のユーザーが見つかりません`,
+        `ID「${createUserId}」のユーザーが見つかりません`,
       );
     }
 
@@ -49,7 +50,7 @@ export class ProductsService {
         description: createProductDto.description,
         price: createProductDto.price,
         stock: createProductDto.stock,
-        createUserId: createProductDto.createUserId,
+        createUserId: createUserId, // 認証されたユーザーIDを設定
       },
       include: {
         createUser: true, // 作成者情報も一緒に取得
@@ -60,10 +61,12 @@ export class ProductsService {
   /**
    * IDで商品を取得
    * @param id 商品ID
+   * @param createUserId 作成者ID（フィルタリング用、オプション）
    * @returns 商品情報
    * @throws NotFoundException 商品が見つからない場合
+   * @throws ForbiddenException 商品の作成者IDが一致しない場合（createUserIdが指定されている場合）
    */
-  async findOne(id: number): Promise<Product> {
+  async findOne(id: number, createUserId?: number): Promise<Product> {
     const product = await this.prisma.product.findUnique({
       where: { id },
       include: {
@@ -75,6 +78,11 @@ export class ProductsService {
       throw new NotFoundException(`ID「${id}」の商品が見つかりません`);
     }
 
+    // createUserIdが指定されている場合、フィルタリング
+    if (createUserId !== undefined && product.createUserId !== createUserId) {
+      throw new ForbiddenException('この商品にアクセスする権限がありません');
+    }
+
     return product;
   }
 
@@ -82,16 +90,19 @@ export class ProductsService {
    * 商品情報を更新
    * @param id 商品ID
    * @param updateProductDto 更新情報
+   * @param createUserId 作成者ID（認証されたユーザーID）
    * @returns 更新された商品情報
    * @throws NotFoundException 商品が見つからない場合
+   * @throws ForbiddenException 商品の作成者IDが一致しない場合
    * @throws ConflictException 製品名が重複している場合
    */
   async update(
     id: number,
     updateProductDto: UpdateProductDto,
+    createUserId: number,
   ): Promise<Product> {
-    // 商品の存在確認
-    const product = await this.findOne(id);
+    // 商品の存在確認（createUserIdでフィルタリング）
+    const product = await this.findOne(id, createUserId);
 
     // 更新データを準備
     const updateData: Prisma.ProductUpdateInput = {};
@@ -133,11 +144,13 @@ export class ProductsService {
   /**
    * 商品を削除
    * @param id 商品ID
+   * @param createUserId 作成者ID（認証されたユーザーID）
    * @throws NotFoundException 商品が見つからない場合
+   * @throws ForbiddenException 商品の作成者IDが一致しない場合
    */
-  async remove(id: number): Promise<void> {
-    // 商品の存在確認
-    await this.findOne(id);
+  async remove(id: number, createUserId: number): Promise<void> {
+    // 商品の存在確認（createUserIdでフィルタリング）
+    await this.findOne(id, createUserId);
 
     // 商品を削除
     await this.prisma.product.delete({

@@ -24,7 +24,7 @@ export class UsersService {
     const passwordhash = await bcrypt.hash(createUserDto.password, 10);
 
     // メールアドレスの重複チェック
-    const existingUserByEmail = await this.prisma.user.findUnique({
+    const existingUserByEmail = await this.prisma.user.findFirst({
       where: { email: createUserDto.email },
     });
 
@@ -95,7 +95,7 @@ export class UsersService {
 
     // メールアドレスが更新される場合、重複チェック（自分自身を除く）
     if (updateUserDto.email && updateUserDto.email !== user.email) {
-      const existingUserByEmail = await this.prisma.user.findUnique({
+      const existingUserByEmail = await this.prisma.user.findFirst({
         where: { email: updateUserDto.email },
       });
 

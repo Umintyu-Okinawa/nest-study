@@ -27,7 +27,7 @@ export class AuthModuleService {
    */
   async login(loginDto: LoginDto): Promise<{ access_token: string; user: Omit<User, 'password'> }> {
     // ユーザーをメールアドレスで検索
-    const user = await this.prisma.user.findUnique({
+    const user = await this.prisma.user.findFirst({
       where: { email: loginDto.email },
     });
 

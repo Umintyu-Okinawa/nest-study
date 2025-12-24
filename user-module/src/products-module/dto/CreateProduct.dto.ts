@@ -37,13 +37,5 @@ export class CreateProductDto {
   @IsInt({ message: '在庫数は整数である必要があります' })
   @Min(0, { message: '在庫数は0以上である必要があります' })
   stock: number;
-
-  /**
-   * 作成者ID
-   * 必須、整数型
-   */
-  @IsInt({ message: '作成者IDは整数である必要があります' })
-  @IsNotEmpty({ message: '作成者IDは必須です' })
-  createUserId: number;
 }
 
