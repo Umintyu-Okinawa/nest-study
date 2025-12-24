@@ -15,7 +15,7 @@ import {
 import { UsersService } from '../UsersService';
 import { CreateUserDto } from '../dto/CreateUser.dto';
 import { UpdateUserDto } from '../dto/UpdateUser.dto';
-import { User } from '../entities/UserEntity';
+import { User } from '@prisma/client';
 
 /**ユーザー関連のHTTPリクエストを処理するコントローラー
  */

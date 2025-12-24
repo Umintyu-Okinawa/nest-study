@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { getDatabaseConfig } from './config/database.config';
+import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './user/UsersModule';
 import { ProductsModuleModule } from './products-module/products-module.module';
+import { AuthModule } from './auth-module/auth-module.module';
 
 @Module({
   imports: [
@@ -13,9 +13,10 @@ import { ProductsModuleModule } from './products-module/products-module.module';
       isGlobal: true,
       envFilePath: '.env',
     }),
-    TypeOrmModule.forRoot(getDatabaseConfig()),
+    PrismaModule, // PrismaModuleを追加（グローバルなので他のモジュールで自動的に使用可能）
     UsersModule,
     ProductsModuleModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],
