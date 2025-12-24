@@ -7,7 +7,7 @@ import { JwtModuleOptions } from '@nestjs/jwt';
 export const getJwtConfig = (): JwtModuleOptions => ({
   secret: process.env.JWT_SECRET || 'your-secret-key-change-this-in-production',
   signOptions: {
-    expiresIn: parseInt(process.env.JWT_EXPIRES_IN || '1d', 10), 
+    expiresIn: (process.env.JWT_EXPIRES_IN || '1d') as any, // 有効期限（例: '1d', '1h', '30m'）
   },
 });
 
