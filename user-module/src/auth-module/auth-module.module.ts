@@ -6,6 +6,7 @@ import { UsersModule } from '../user/UsersModule';
 import { getJwtConfig } from './config/jwt.config';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './config/jwt.strategy';
+import { RolesGuard } from './guards/roles.guard';
 
 /**
  * AuthModule
@@ -20,8 +21,8 @@ import { JwtStrategy } from './config/jwt.strategy';
     UsersModule, // UsersServiceを使用するためにインポート
   ],
   controllers: [AuthModuleController],
-  providers: [AuthModuleService, JwtStrategy],
-  exports: [AuthModuleService], // 他のモジュールで使用できるようにエクスポート
+  providers: [AuthModuleService, JwtStrategy, RolesGuard], // RolesGuardを追加
+  exports: [AuthModuleService, RolesGuard], // RolesGuardもエクスポート
 })
 export class AuthModule {}
 

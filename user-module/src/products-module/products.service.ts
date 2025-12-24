@@ -144,13 +144,24 @@ export class ProductsService {
   /**
    * 商品を削除
    * @param id 商品ID
-   * @param createUserId 作成者ID（認証されたユーザーID）
+   * @param createUserId 作成者ID（認証されたユーザーID、オプション）
    * @throws NotFoundException 商品が見つからない場合
-   * @throws ForbiddenException 商品の作成者IDが一致しない場合
+   * @throws ForbiddenException 商品の作成者IDが一致しない場合（createUserIdが指定されている場合）
    */
-  async remove(id: number, createUserId: number): Promise<void> {
-    // 商品の存在確認（createUserIdでフィルタリング）
-    await this.findOne(id, createUserId);
+  async remove(id: number, createUserId?: number): Promise<void> {
+    // 商品の存在確認
+    const product = await this.prisma.product.findUnique({
+      where: { id },
+    });
+
+    if (!product) {
+      throw new NotFoundException(`ID「${id}」の商品が見つかりません`);
+    }
+
+    // createUserIdが指定されている場合、作成者のみ削除可能
+    if (createUserId !== undefined && product.createUserId !== createUserId) {
+      throw new ForbiddenException('この商品を削除する権限がありません');
+    }
 
     // 商品を削除
     await this.prisma.product.delete({

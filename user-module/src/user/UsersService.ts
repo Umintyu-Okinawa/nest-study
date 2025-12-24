@@ -45,12 +45,13 @@ export class UsersService {
       );
     }
 
-    // 新規ユーザーを作成
+    // 新規ユーザーを作成（デフォルトでUSERロールを設定）
     return await this.prisma.user.create({
       data: {
         email: createUserDto.email,
         productName: createUserDto.productName,
         password: passwordhash,
+        role: 'USER', // デフォルトロール
       },
     });
   }

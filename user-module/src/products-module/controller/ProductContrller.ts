@@ -19,6 +19,8 @@ import { CreateProductDto } from '../dto/CreateProduct.dto';
 import { UpdateProductDto } from '../dto/UpdateProduct.dto';
 import { Product, User } from '@prisma/client';
 import { JwtAuthGuard } from '../../auth-module/config/jwt-auth.guard';
+import { RolesGuard } from '../../auth-module/guards/roles.guard';
+import { Roles } from '../../auth-module/decorators/roles.decorator';
 
 /**
  * ProductController
@@ -86,13 +88,14 @@ export class ProductController {
    * @param req リクエストオブジェクト（JWT認証ガードによりuserプロパティが追加される）
    */
   @Delete(':id')
-  @UseGuards(JwtAuthGuard) // JWT認証ガードを適用
+  @UseGuards(JwtAuthGuard, RolesGuard) // JWT認証ガードとロールガードを適用
+  @Roles('ADMIN') // 管理者ロールのみ削除可能
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Request() req: { user: User },
   ): Promise<void> {
-    // ログインしているユーザーのIDをcreateUserIdとして渡す（商品の作成者のみ削除可能）
-    return await this.productsService.remove(id, req.user.id);
+    // 管理者はすべての商品を削除可能（createUserIdを渡さない）
+    return await this.productsService.remove(id);
   }
 }
