@@ -6,6 +6,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './user/UsersModule';
 import { ProductsModuleModule } from './products-module/products-module.module';
 import { AuthModule } from './auth-module/auth-module.module';
+import { BatchModule } from './batch-module/batch.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { AuthModule } from './auth-module/auth-module.module';
     UsersModule,
     ProductsModuleModule,
     AuthModule,
+    BatchModule,
   ],
   controllers: [AppController],
   providers: [AppService],
